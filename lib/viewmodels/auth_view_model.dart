@@ -32,17 +32,21 @@ class AuthViewModel extends StateNotifier<AsyncValue<AppUser?>> {
     try {
       await ref.read(authRepositoryProvider).signIn(email, password);
       await _loadUser();
-    } catch (e, st) {
-      final employee = await ref
-          .read(userRepositoryProvider)
-          .getEmployeeByCredentials(email: email.trim(), password: password.trim());
+    } catch (authError, authStack) {
+      try {
+        final employee = await ref
+            .read(userRepositoryProvider)
+            .getEmployeeByCredentials(email: email.trim(), password: password.trim());
 
-      if (employee != null) {
-        state = AsyncValue.data(employee);
-        return;
+        if (employee != null) {
+          state = AsyncValue.data(employee);
+          return;
+        }
+
+        state = AsyncValue.error(authError, authStack);
+      } catch (fallbackError, fallbackStack) {
+        state = AsyncValue.error(fallbackError, fallbackStack);
       }
-
-      state = AsyncValue.error(e, st);
     }
   }
 

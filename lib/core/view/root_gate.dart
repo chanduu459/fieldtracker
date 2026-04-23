@@ -16,7 +16,7 @@ class RootGate extends ConsumerWidget {
 
     return authState.when(
       loading: () => const SplashScreen(),
-      error: (error, _) => Scaffold(body: Center(child: Text(error.toString()))),
+      error: (_, _) => const LoginScreen(),
       data: (user) {
         if (user == null) {
           return const LoginScreen();

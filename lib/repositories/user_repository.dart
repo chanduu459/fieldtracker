@@ -12,6 +12,16 @@ class UserRepository {
     required String email,
     required String password,
   }) async {
+    try {
+      final result = await _client.rpc('employee_login', params: {'p_email': email, 'p_password': password});
+      final row = _extractFirstRow(result);
+      if (row != null) {
+        return AppUser.fromMap(row);
+      }
+    } catch (_) {
+      // Fallback for setups that have not yet added the employee_login RPC.
+    }
+
     final result = await _client
         .from(AppConstants.employeesTable)
         .select()
@@ -23,6 +33,17 @@ class UserRepository {
 
     if (result == null) return null;
     return AppUser.fromMap(result);
+  }
+
+  Map<String, dynamic>? _extractFirstRow(dynamic result) {
+    if (result == null) return null;
+    if (result is List && result.isNotEmpty && result.first is Map) {
+      return Map<String, dynamic>.from(result.first as Map);
+    }
+    if (result is Map) {
+      return Map<String, dynamic>.from(result);
+    }
+    return null;
   }
 
   Future<AppUser?> getById(String id) async {
